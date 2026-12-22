@@ -67,7 +67,16 @@ function migrate(db) {
     db.exec(
       "ALTER TABLE clinical_cases ADD COLUMN difficulty TEXT NOT NULL DEFAULT 'Средний'",
     )
-  if (!db.prepare('SELECT 1 FROM diseases').get())
-    for (const row of require('./catalog.json')) saveDisease(db, row)
+  if (db.prepare('PRAGMA user_version').get().user_version < 1) {
+    const rows = require('./catalog.json')
+    const existing = db.prepare('SELECT name,source FROM diseases').all()
+    const names = new Set(existing.map((d) => d.name.trim().toLowerCase()))
+    const sources = new Set(existing.map((d) => d.source))
+    for (const row of rows) {
+      if (!names.has(row.name.toLowerCase()) && !sources.has(row.source))
+        saveDisease(db, row)
+    }
+    db.exec('PRAGMA user_version=1')
+  }
 }
 module.exports = { saveDisease, migrate }
