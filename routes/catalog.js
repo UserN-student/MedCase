@@ -3,9 +3,27 @@ const { db, transaction } = require('../database/db')
 const { saveDisease } = require('../database/catalog')
 const { matches, generate, levels } = require('./generator')
 router.use(require('../middleware/auth')('teacher'))
+const synonyms = new Map([
+  ['понос', 'диарея'],
+  ['диспноэ', 'одышка'],
+  ['боль в голове', 'головная боль'],
+  ['потеря аппетита', 'снижение аппетита'],
+  ['повышенная температура', 'лихорадка'],
+  ['охриплость', 'осиплость'],
+  ['снижение массы тела', 'потеря веса'],
+  ['фотофобия', 'светобоязнь'],
+  ['ринорея', 'насморк'],
+])
+function normalize(text) {
+  return text.trim().toLowerCase().replaceAll('ё', 'е').replace(/\s+/g, ' ')
+}
 function catalog() {
   const diseases = db.prepare('SELECT * FROM diseases ORDER BY name').all()
   const symptoms = db.prepare('SELECT * FROM symptoms ORDER BY name').all()
+  for (const s of symptoms)
+    s.aliases = [...synonyms]
+      .filter(([, name]) => name === s.name)
+      .map(([alias]) => alias)
   const links = db.prepare(
     'SELECT symptom_id FROM disease_symptoms WHERE disease_id=?',
   )
@@ -49,7 +67,25 @@ router.post('/', (req, res) => {
       )
   )
     return res.status(409).json({ error: 'Такое заболевание уже есть' })
-  data.symptoms = [...new Set(data.symptoms.map((s) => s.trim().toLowerCase()))]
+  const known = new Map(
+    db
+      .prepare('SELECT name FROM symptoms')
+      .all()
+      .map((row) => [normalize(row.name), row.name]),
+  )
+  data.symptoms = [
+    ...new Set(
+      data.symptoms.map((s) => {
+        const key = normalize(s)
+        if (!known.has(key))
+          known.set(
+            key,
+            synonyms.get(key) || s.trim().toLowerCase().replace(/\s+/g, ' '),
+          )
+        return known.get(key)
+      }),
+    ),
+  ]
   res.json({ id: transaction(() => saveDisease(db, data, data.id)) })
 })
 router.post('/compare', (req, res) => {

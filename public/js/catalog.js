@@ -1,3 +1,17 @@
+function searchText(text) {
+  return text.trim().toLowerCase().replaceAll('ё', 'е').replace(/\s+/g, ' ')
+}
+function symptomMatches(s, query) {
+  return [s.name, ...s.aliases].some((value) =>
+    searchText(value).includes(query),
+  )
+}
+function searchField(parent, title) {
+  const field = element(element(parent, 'label', title), 'input')
+  field.type = 'search'
+  field.placeholder = 'Введите часть названия'
+  return field
+}
 const catalogTitle = 'Справочник заболеваний'
 $('#catalog').onclick = () => openCatalog()
 async function openCatalog(selected) {
@@ -6,6 +20,9 @@ async function openCatalog(selected) {
   const names = (ids) =>
     ids.map((id) => symptoms.find((s) => s.id === id).name).join(', ') || '—'
   const panel = element(view, 'section')
+  const search = searchField(panel, 'Поиск по заболеванию или симптому')
+  const count = element(panel, 'p')
+  count.setAttribute('aria-live', 'polite')
   const label = element(panel, 'label', 'Заболевание')
   const select = element(label, 'select')
   for (const d of diseases) select.add(new Option(d.name, d.id))
@@ -26,10 +43,40 @@ async function openCatalog(selected) {
     button(actions, 'Создать задачу', () => builder(current().id), 'primary')
     const dictionary = element(panel, 'details')
     element(dictionary, 'summary', 'Справочник симптомов · ' + symptoms.length)
-    element(dictionary, 'p', symptoms.map((s) => s.name).join(' · '))
+    const entries = element(dictionary, 'p')
+    search.oninput = () => {
+      const query = searchText(search.value)
+      const found = symptoms.filter((s) => symptomMatches(s, query))
+      const ids = new Set(found.map((s) => s.id))
+      const results = diseases.filter(
+        (d) =>
+          searchText(d.name).includes(query) ||
+          d.symptoms.some((id) => ids.has(id)),
+      )
+      const previous = select.value
+      select.replaceChildren(...results.map((d) => new Option(d.name, d.id)))
+      if (results.some((d) => String(d.id) === previous))
+        select.value = previous
+      count.textContent = results.length
+        ? 'Найдено заболеваний — ' + results.length
+        : 'Ничего не найдено. Измените запрос.'
+      select.disabled = !results.length
+      actions
+        .querySelectorAll('button')
+        .forEach((b) => (b.disabled = !results.length))
+      dictionary.querySelector('summary').textContent =
+        'Справочник симптомов · ' + found.length
+      entries.textContent =
+        found.map((s) => s.name).join(' · ') || 'Нет совпадений'
+      info.hidden = !results.length
+      if (results.length) display()
+    }
+    entries.textContent = symptoms.map((s) => s.name).join(' · ')
   }
   const info = element(view, 'section')
+  let request = 0
   async function display() {
+    const token = ++request
     const d = current()
     info.replaceChildren()
     element(info, 'small', d.category)
@@ -54,7 +101,7 @@ async function openCatalog(selected) {
       'Процент показывает сходство наборов симптомов по Жаккару. Он не оценивает вероятность заболевания.',
     )
     const list = await api('catalog/compare', { id: d.id })
-    if (current() !== d) return
+    if (token !== request || current() !== d) return
     for (const item of list) {
       const details = element(info, 'details')
       details.open = item === list[0]
@@ -104,7 +151,7 @@ function editDisease(d, selected, symptoms) {
       maxLength: max,
     })
   }
-  element(form, 'b', 'Симптомы')
+  const filter = searchField(form, 'Поиск симптомов')
   const grid = element(form, 'div', '', 'symptomGrid')
   for (const s of symptoms) {
     const label = element(grid, 'label', '', 'choice')
@@ -115,6 +162,15 @@ function editDisease(d, selected, symptoms) {
       checked: selected.includes(s.id),
     })
     element(label, 'span', s.name)
+  }
+  filter.oninput = () => {
+    const query = searchText(filter.value)
+    symptoms.forEach(
+      (s, i) =>
+        (grid.children[i].style.display = symptomMatches(s, query)
+          ? ''
+          : 'none'),
+    )
   }
   const extra = element(
     element(form, 'label', 'Новые симптомы через запятую'),
