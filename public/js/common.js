@@ -25,18 +25,17 @@ function page(title) {
 }
 function card(task) {
   const box = element(view, 'section')
-  element(box, 'small', task.category)
+  element(box, 'small', task.category + ' · ' + task.difficulty)
   element(box, 'h2', task.title)
   return box
 }
 function patient(parent, t) {
-  element(parent, 'small', t.category)
+  element(parent, 'small', t.category + ' · ' + t.difficulty)
   element(parent, 'h2', t.title)
-  element(
-    parent,
-    'p',
-    'Пол · ' + t.patient_gender + '   /   Возраст (лет) · ' + t.patient_age,
-  )
+  const details = []
+  if (t.patient_gender) details.push('Пол · ' + t.patient_gender)
+  if (t.patient_age >= 0) details.push('Возраст (лет) · ' + t.patient_age)
+  if (details.length) element(parent, 'p', details.join(' / '))
   for (const [key, label] of Object.entries({
     description: 'Клиническая ситуация',
     complaints: 'Жалобы',

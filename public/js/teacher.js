@@ -1,11 +1,13 @@
 async function showList() {
   const tasks = await api('cases')
+  const header = page('Клинические задачи')
   button(
-    page('Клинические задачи'),
-    '+ Создать задачу',
-    () => edit(),
+    header,
+    'Сгенерировать задачу',
+    () => openCatalog(null, true),
     'primary',
   )
+  button(header, 'Создать вручную', () => edit())
   if (!tasks.length) element(view, 'p', 'Создайте первую задачу.')
   for (const task of tasks) {
     const box = card(task)
@@ -45,7 +47,7 @@ async function showList() {
       )
   }
 }
-function edit(task = {}) {
+function edit(task = {}, regenerate) {
   button(
     page(
       task.locked ? 'Просмотр' : task.id ? 'Редактирование' : 'Новая задача',
@@ -54,20 +56,54 @@ function edit(task = {}) {
     showList,
   )
   const form = element(element(view, 'section'), 'form')
+  if (regenerate) {
+    element(
+      form,
+      'b',
+      'Проверьте симптомы, варианты и объяснение перед публикацией.',
+    )
+    if (task.fallback)
+      element(
+        form,
+        'p',
+        'Мало диагнозов нужного уровня. Использованы ближайшие доступные варианты.',
+        'wrong',
+      )
+    button(form, 'Сгенерировать заново', regenerate)
+    button(form, 'Изменить параметры', () => openCatalog(null, true))
+  }
+  const level = element(element(form, 'label', 'Сложность'), 'select')
+  level.name = 'difficulty'
+  for (const v of ['Лёгкий', 'Средний', 'Сложный']) level.add(new Option(v, v))
+  level.value = task.difficulty || 'Средний'
+  level.disabled = !!task.locked
   function field(key, title, type = 'input', parent = form, value = task[key]) {
     const label = element(parent, 'label', title)
     const input = element(label, type)
     input.name = key
-    input.required = key !== 'examination_results'
-    if (type === 'select')
+    input.required = ![
+      'examination_results',
+      'description',
+      'complaints',
+      'patient_age',
+      'patient_gender',
+    ].includes(key)
+    if (type === 'select') {
+      input.add(new Option('Не указан', ''))
       for (const v of ['Мужской', 'Женский']) input.add(new Option(v, v))
-    else input.maxLength = 2000
+    } else input.maxLength = 2000
     input.value = value ?? ''
     input.disabled = !!task.locked
     return input
   }
   field('title', 'Название задачи')
   field('category', 'Медицинская категория')
+  element(
+    form,
+    'small',
+    'Данные пациента, описание, жалобы и обследования необязательны.',
+  )
+  if (task.patient_age === -1) task.patient_age = ''
   const pair = element(form, 'div', '', 'pair')
   Object.assign(field('patient_age', 'Возраст (лет)', 'input', pair), {
     type: 'number',
@@ -99,13 +135,13 @@ function edit(task = {}) {
     name: 'published',
     checked: !!task.is_published,
   })
-  element(status, 'span', 'Опубликовать')
+  element(status, 'span', 'Задача проверена, опубликовать')
   function read() {
     const data = new FormData(form)
     const { option, published, ...values } = Object.fromEntries(data)
     return {
       ...values,
-      patient_age: Number(values.patient_age),
+      patient_age: values.patient_age === '' ? -1 : Number(values.patient_age),
       correct: Number(values.correct),
       options: data.getAll('option'),
       is_published: !!published,

@@ -14,7 +14,7 @@ router.get('/', auth(), (req, res) => {
           .all(id)
       : db
           .prepare(
-            'SELECT id,title,category FROM clinical_cases WHERE is_published=1 ORDER BY id DESC',
+            'SELECT id,title,category,difficulty FROM clinical_cases WHERE is_published=1 ORDER BY id DESC',
           )
           .all(),
   )
@@ -55,6 +55,7 @@ function editable(req, res, next) {
   next()
 }
 const fields = [
+  'difficulty',
   'title',
   'category',
   'patient_age',
@@ -70,20 +71,32 @@ function save(req, res) {
   const data = req.body
   const { options, correct, patient_age, patient_gender, is_published } = data
   const validText = (v) => typeof v === 'string' && v.trim() && v.length <= 2000
+  data.difficulty ??= 'Средний'
   data.examination_results ??= ''
   if (
+    !require('./generator').levels.includes(data.difficulty) ||
+    !['description', 'complaints'].every(
+      (k) => typeof data[k] === 'string' && data[k].length <= 2000,
+    ) ||
     !fields
       .filter(
         (k) =>
-          !['patient_age', 'is_published', 'examination_results'].includes(k),
+          ![
+            'description',
+            'complaints',
+            'patient_gender',
+            'patient_age',
+            'is_published',
+            'examination_results',
+          ].includes(k),
       )
       .every((k) => validText(data[k])) ||
     typeof data.examination_results !== 'string' ||
     data.examination_results.length > 2000 ||
     !Number.isInteger(patient_age) ||
-    patient_age < 0 ||
+    patient_age < -1 ||
     patient_age > 120 ||
-    !['Мужской', 'Женский'].includes(patient_gender) ||
+    !['', 'Мужской', 'Женский'].includes(patient_gender) ||
     typeof is_published !== 'boolean' ||
     !Array.isArray(options) ||
     options.length !== 4 ||

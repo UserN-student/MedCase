@@ -286,3 +286,28 @@ th {
     font-size: 14px;
   }
 }
+details {
+  padding: 14px 0;
+  border-bottom: 1px solid #dee7ec;
+}
+summary {
+  cursor: pointer;
+  color: #076d72;
+  font-weight: 600;
+  margin-bottom: 6px;
+}
+.symptomGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  gap: 6px;
+  max-height: 340px;
+  overflow: auto;
+}
+section a {
+  display: block;
+  color: #076d72;
+  margin-bottom: 24px;
+}
+nav button {
+  overflow-wrap: anywhere;
+}
