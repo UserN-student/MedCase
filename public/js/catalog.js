@@ -1,8 +1,8 @@
 const catalogTitle = 'Справочник заболеваний'
 $('#catalog').onclick = () => openCatalog()
-async function openCatalog(selected, automatic = false) {
+async function openCatalog(selected) {
   const { diseases, symptoms } = await api('catalog')
-  const header = page(automatic ? 'Генерация задачи' : catalogTitle)
+  const header = page(catalogTitle)
   const names = (ids) =>
     ids.map((id) => symptoms.find((s) => s.id === id).name).join(', ') || '—'
   const panel = element(view, 'section')
@@ -13,7 +13,7 @@ async function openCatalog(selected, automatic = false) {
   const current = () => diseases.find((d) => d.id === Number(select.value))
   const actions = element(panel, 'div', '', 'actions')
   actions.style.marginTop = '16px'
-  if (!automatic) {
+  {
     button(
       header,
       'Добавить заболевание',
@@ -23,26 +23,10 @@ async function openCatalog(selected, automatic = false) {
     button(actions, 'Редактировать', () =>
       editDisease(current(), current().symptoms, symptoms),
     )
-    button(
-      actions,
-      'Создать задачу',
-      () => openCatalog(current().id, true),
-      'primary',
-    )
+    button(actions, 'Создать задачу', () => builder(current().id), 'primary')
     const dictionary = element(panel, 'details')
     element(dictionary, 'summary', 'Справочник симптомов · ' + symptoms.length)
     element(dictionary, 'p', symptoms.map((s) => s.name).join(' · '))
-  } else {
-    const level = element(element(actions, 'label', 'Сложность'), 'select')
-    for (const value of ['Лёгкий', 'Средний', 'Сложный'])
-      level.add(new Option(value, value))
-    level.value = 'Средний'
-    button(
-      actions,
-      'Сгенерировать задачу',
-      () => generateTask(current().id, level.value),
-      'primary',
-    )
   }
   const info = element(view, 'section')
   async function display() {
@@ -150,8 +134,4 @@ function editDisease(d, selected, symptoms) {
     })
     openCatalog(result.id)
   }
-}
-async function generateTask(id, difficulty, previous = []) {
-  const task = await api('catalog/compare', { id, difficulty, previous })
-  edit(task, () => generateTask(id, difficulty, task.previous))
 }

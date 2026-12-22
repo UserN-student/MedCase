@@ -1,13 +1,7 @@
 async function showList() {
   const tasks = await api('cases')
   const header = page('Клинические задачи')
-  button(
-    header,
-    'Сгенерировать задачу',
-    () => openCatalog(null, true),
-    'primary',
-  )
-  button(header, 'Создать вручную', () => edit())
+  button(header, '+ Создать задачу', () => builder(), 'primary')
   if (!tasks.length) element(view, 'p', 'Создайте первую задачу.')
   for (const task of tasks) {
     const box = card(task)
@@ -47,31 +41,15 @@ async function showList() {
       )
   }
 }
-function edit(task = {}, regenerate) {
+function edit(task = {}, back = showList) {
   button(
     page(
       task.locked ? 'Просмотр' : task.id ? 'Редактирование' : 'Новая задача',
     ),
-    'К списку',
-    showList,
+    'Назад',
+    back,
   )
   const form = element(element(view, 'section'), 'form')
-  if (regenerate) {
-    element(
-      form,
-      'b',
-      'Проверьте симптомы, варианты и объяснение перед публикацией.',
-    )
-    if (task.fallback)
-      element(
-        form,
-        'p',
-        'Мало диагнозов нужного уровня. Использованы ближайшие доступные варианты.',
-        'wrong',
-      )
-    button(form, 'Сгенерировать заново', regenerate)
-    button(form, 'Изменить параметры', () => openCatalog(null, true))
-  }
   const level = element(element(form, 'label', 'Сложность'), 'select')
   level.name = 'difficulty'
   for (const v of ['Лёгкий', 'Средний', 'Сложный']) level.add(new Option(v, v))
@@ -98,27 +76,27 @@ function edit(task = {}, regenerate) {
   }
   field('title', 'Название задачи')
   field('category', 'Медицинская категория')
-  element(
-    form,
-    'small',
-    'Данные пациента, описание, жалобы и обследования необязательны.',
+  const extra = element(form, 'details')
+  element(extra, 'summary', 'Добавить сведения о пациенте (необязательно)')
+  extra.open = !!(
+    task.patient_gender ||
+    task.patient_age >= 0 ||
+    task.description ||
+    task.complaints ||
+    task.examination_results
   )
   if (task.patient_age === -1) task.patient_age = ''
-  const pair = element(form, 'div', '', 'pair')
+  const pair = element(extra, 'div', '', 'pair')
   Object.assign(field('patient_age', 'Возраст (лет)', 'input', pair), {
     type: 'number',
     min: 0,
     max: 120,
   })
   field('patient_gender', 'Пол', 'select', pair)
-  field('description', 'Клиническая ситуация', 'textarea')
-  field('complaints', 'Жалобы', 'textarea')
+  field('description', 'Клиническая ситуация', 'textarea', extra)
+  field('complaints', 'Жалобы', 'textarea', extra)
   field('symptoms', 'Симптомы', 'textarea')
-  field(
-    'examination_results',
-    'Результаты обследований (необязательно)',
-    'textarea',
-  )
+  field('examination_results', 'Результаты обследований', 'textarea', extra)
   element(form, 'h3', 'Диагнозы · отметьте правильный')
   for (let i = 0; i < 4; i++) {
     const option = task.options?.[i]
@@ -130,6 +108,7 @@ function edit(task = {}, regenerate) {
   field('explanation', 'Объяснение ответа', 'textarea')
   if (task.locked) return
   const status = element(form, 'label', '', 'choice')
+  status.title = 'Студенты увидят задачу после сохранения'
   Object.assign(element(status, 'input'), {
     type: 'checkbox',
     name: 'published',
