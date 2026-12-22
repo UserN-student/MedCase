@@ -9,12 +9,12 @@ router.get('/', auth(), (req, res) => {
     role === 'teacher'
       ? db
           .prepare(
-            `SELECT c.*, ${locked} FROM clinical_cases c WHERE teacher_id=? ORDER BY id DESC`,
+            `SELECT c.*, ${locked} FROM clinical_cases c WHERE archived=0 AND teacher_id=? ORDER BY id DESC`,
           )
           .all(id)
       : db
           .prepare(
-            'SELECT id,title,category,difficulty FROM clinical_cases WHERE is_published=1 ORDER BY id DESC',
+            'SELECT id,title,category,difficulty FROM clinical_cases WHERE archived=0 AND is_published=1 ORDER BY id DESC',
           )
           .all(),
   )
@@ -24,7 +24,9 @@ router.param('id', (req, res, next, id) => {
     return res.status(401).json({ error: 'Войдите в систему' })
   const { role, id: userId } = req.session.user
   const row = db
-    .prepare(`SELECT c.*, ${locked} FROM clinical_cases c WHERE id=?`)
+    .prepare(
+      `SELECT c.*, ${locked} FROM clinical_cases c WHERE archived=0 AND id=?`,
+    )
     .get(id)
   if (
     !row ||

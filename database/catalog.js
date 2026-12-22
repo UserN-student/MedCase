@@ -30,6 +30,15 @@ function migrate(db) {
     !db
       .prepare('PRAGMA table_info(clinical_cases)')
       .all()
+      .some((c) => c.name === 'archived')
+  )
+    db.exec(
+      'ALTER TABLE clinical_cases ADD COLUMN archived INTEGER NOT NULL DEFAULT 0',
+    )
+  if (
+    !db
+      .prepare('PRAGMA table_info(clinical_cases)')
+      .all()
       .some((c) => c.name === 'difficulty')
   )
     db.exec(

@@ -18,6 +18,6 @@ function addOptions(id, options, correct) {
   )
   options.forEach((value, i) => insert.run(id, value, Number(i === correct)))
 }
-transaction(() => require('./seed')(db, addOptions))
+transaction(() => require('./seed')(db))
 module.exports = { db, transaction, addOptions }
 transaction(() => require('./catalog').migrate(db))
