@@ -1,6 +1,11 @@
 async function showList() {
   const tasks = await api('cases')
-  button(page('Мои задачи'), '+ Создать задачу', () => edit(), 'primary')
+  button(
+    page('Клинические задачи'),
+    '+ Создать задачу',
+    () => edit(),
+    'primary',
+  )
   if (!tasks.length) element(view, 'p', 'Создайте первую задачу.')
   for (const task of tasks) {
     const box = card(task)

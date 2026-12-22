@@ -65,7 +65,7 @@ function choice(parent, group, value, text, checked = false) {
 }
 $('#list').onclick = () => showList()
 const isTeacher = location.pathname === '/teacher.html'
-const historyTitle = isTeacher ? 'Результаты' : 'Мои попытки'
+const historyTitle = isTeacher ? 'Статистика' : 'Мои попытки'
 button($('nav'), historyTitle, async () => {
   const { rows, published } = await api('attempts')
   page(historyTitle)

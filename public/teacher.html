@@ -10,7 +10,10 @@
   <body>
     <aside>
       <strong>MedCase</strong><small>Преподаватель</small>
-      <nav><button id="list">Мои задачи</button></nav>
+      <nav>
+        <button id="list">Клинические задачи</button
+        ><button id="catalog">Справочник заболеваний</button>
+      </nav>
       <footer><span id="name"></span><button id="logout">Выйти</button></footer>
     </aside>
     <main>
@@ -23,6 +26,7 @@
     <script src="/js/common.js" defer></script>
     <p id="error" role="alert" hidden></p>
     <script src="/js/auth.js"></script>
+    <script defer src="/js/catalog.js"></script>
     <script defer src="/js/teacher.js"></script>
   </body>
 </html>

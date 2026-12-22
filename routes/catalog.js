@@ -28,12 +28,10 @@ router.post('/', (req, res) => {
     data.symptoms.length > 30 ||
     !data.symptoms.every((s) => valid(s, 60))
   )
-    return res
-      .status(400)
-      .json({
-        error:
-          'Заполните все поля и укажите от 1 до 30 симптомов (до 60 символов каждый).',
-      })
+    return res.status(400).json({
+      error:
+        'Заполните все поля и укажите от 1 до 30 симптомов (до 60 символов каждый).',
+    })
   if (
     data.id !== undefined &&
     (!Number.isSafeInteger(data.id) ||
