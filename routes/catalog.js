@@ -68,7 +68,7 @@ router.post('/compare', (req, res) => {
   res.json({
     ...result,
     difficulty,
-    title: 'Клиническая задача № ' + Date.now().toString().slice(-6),
+    title: '',
     category: 'Клиническая практика',
     symptoms: target.symptoms
       .map((id) => symptoms.find((s) => s.id === id).name)

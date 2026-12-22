@@ -30,6 +30,29 @@ function migrate(db) {
     !db
       .prepare('PRAGMA table_info(clinical_cases)')
       .all()
+      .some((c) => c.name === 'published_at')
+  )
+    db.exec('ALTER TABLE clinical_cases ADD COLUMN published_at TEXT')
+  db.exec(`
+ CREATE TABLE IF NOT EXISTS task_numbers(number INTEGER PRIMARY KEY AUTOINCREMENT);
+ CREATE TRIGGER IF NOT EXISTS number_new_task AFTER INSERT ON clinical_cases
+ BEGIN
+   INSERT INTO task_numbers(number) VALUES(NULL);
+   UPDATE clinical_cases SET
+     title=CASE WHEN trim(NEW.title)='' THEN 'Задание №' || last_insert_rowid() ELSE NEW.title END,
+     published_at=CASE WHEN NEW.is_published=1 THEN CURRENT_TIMESTAMP END
+   WHERE id=NEW.id;
+ END;
+ CREATE TRIGGER IF NOT EXISTS publish_task AFTER UPDATE OF is_published ON clinical_cases
+ WHEN OLD.is_published=0 AND NEW.is_published=1
+ BEGIN
+   UPDATE clinical_cases SET published_at=CURRENT_TIMESTAMP WHERE id=NEW.id;
+ END;
+ `)
+  if (
+    !db
+      .prepare('PRAGMA table_info(clinical_cases)')
+      .all()
       .some((c) => c.name === 'archived')
   )
     db.exec(

@@ -14,7 +14,7 @@ router.get('/', auth(), (req, res) => {
           .all(id)
       : db
           .prepare(
-            'SELECT id,title,category,difficulty FROM clinical_cases WHERE archived=0 AND is_published=1 ORDER BY id DESC',
+            'SELECT id,title,category,difficulty,published_at FROM clinical_cases WHERE archived=0 AND is_published=1 ORDER BY published_at DESC,id DESC',
           )
           .all(),
   )
@@ -73,6 +73,10 @@ function save(req, res) {
   const data = req.body
   const { options, correct, patient_age, patient_gender, is_published } = data
   const validText = (v) => typeof v === 'string' && v.trim() && v.length <= 2000
+  data.title ??= ''
+  if (typeof data.title !== 'string' || data.title.length > 2000)
+    return res.status(400).json({ error: 'Проверьте название' })
+  data.title = data.title.trim() || req.task?.title || ''
   data.difficulty ??= 'Средний'
   data.examination_results ??= ''
   if (
@@ -84,6 +88,7 @@ function save(req, res) {
       .filter(
         (k) =>
           ![
+            'title',
             'description',
             'complaints',
             'patient_gender',
