@@ -55,6 +55,16 @@ function card(task) {
   element(box, 'h2', task.title)
   return box
 }
+function symptomList(parent, text) {
+  const items = text
+    .split(/\r?\n|;\s+/)
+    .map((item) => item.trim().replace(/^[•*–-]\s+/, ''))
+    .filter(Boolean)
+  const panel = element(parent, 'div', '', 'symptoms')
+  element(panel, 'h3', 'Симптомы')
+  const list = element(panel, 'ul')
+  for (const item of items) element(list, 'li', item)
+}
 function patient(parent, t) {
   element(parent, 'small', t.category + ' · ' + t.difficulty)
   element(parent, 'h2', t.title)
@@ -69,7 +79,8 @@ function patient(parent, t) {
     symptoms: 'Симптомы',
     examination_results: 'Обследования',
   })) {
-    if (t[key]) {
+    if (key === 'symptoms' && t[key]) symptomList(parent, t[key])
+    else if (t[key]) {
       element(parent, 'b', label)
       element(parent, 'p', t[key])
     }
