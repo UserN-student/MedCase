@@ -63,7 +63,7 @@ function choice(parent, group, value, text, checked = false) {
   element(label, 'span', text)
   return input
 }
-$('#list').onclick = showList
+$('#list').onclick = () => showList()
 const isTeacher = location.pathname === '/teacher.html'
 const historyTitle = isTeacher ? 'Результаты' : 'Мои попытки'
 button($('nav'), historyTitle, async () => {
@@ -114,3 +114,4 @@ button($('nav'), historyTitle, async () => {
     )
   }
 })
+
