@@ -36,7 +36,12 @@ for (const level of levels) {
   }
   console.log(level, { regular: counts[0], fallback: counts[1] })
 }
-const averages = levels.map((level) => {
+const ranges = [
+  (score) => score < 0.15,
+  (score) => score >= 0.15 && score < 0.35,
+  (score) => score >= 0.35,
+]
+const averages = levels.map((level, index) => {
   let sum = 0
   for (const d of all) {
     let previous = []
@@ -47,10 +52,22 @@ const averages = levels.map((level) => {
       assert.equal(result.options.find((x) => x.is_correct).option_text, d.name)
       assert(result.previous.some((id) => !previous.includes(id)))
       previous = result.previous
-      for (const id of previous) sum += compare(d, all[id]).score
+      const scores = previous.map((id) => compare(d, all[id]).score)
+      assert.equal(
+        result.fallback,
+        scores.some((score) => !ranges[index](score)),
+      )
+      for (const score of scores) sum += score
     }
   }
   return sum / (300 * all.length)
 })
-console.log(names.size, averages)
+console.log(
+  'Симптомов',
+  names.size,
+  'Генераций',
+  all.length * 300,
+  'Среднее сходство',
+  averages,
+)
 assert(averages[0] < averages[1] && averages[1] < averages[2])
