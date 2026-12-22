@@ -48,7 +48,7 @@ async function builder(selected, level = 'Лёгкий') {
   const actions = element(box, 'div', '', 'actions')
   const next = button(
     actions,
-    'Собрать задачу →',
+    'Собрать задачу',
     async () => {
       next.disabled = true
       try {
@@ -74,7 +74,7 @@ async function builder(selected, level = 'Лёгкий') {
   )
 }
 function review(task, id) {
-  button(page('Проверка задачи'), '← Сменить тему или сложность', () =>
+  button(page('Проверка задачи'), 'Сменить тему или сложность', () =>
     builder(id, task.difficulty),
   )
   const panel = element(view, 'section', '', 'builder')

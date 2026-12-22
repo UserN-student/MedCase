@@ -4,7 +4,7 @@
 body {
   margin: 0;
   color: #18324a;
-  background: #f3f7fa;
+  background: #f8f7f5;
   font:
     16px/1.5 'Segoe UI',
     sans-serif;
@@ -21,20 +21,9 @@ aside {
 }
 strong {
   font-size: 24px;
-  color: #076d72;
+  color: #bd4906;
   display: block;
   letter-spacing: -0.6px;
-}
-strong:before {
-  content: '+';
-  display: inline-grid;
-  place-items: center;
-  width: 34px;
-  line-height: 34px;
-  background: #087779;
-  color: white;
-  margin-right: 10px;
-  border-radius: 8px;
 }
 nav,
 footer,
@@ -125,7 +114,7 @@ p {
 }
 section > small:first-child,
 .success {
-  color: #057269;
+  color: #a23e04;
   font-weight: 600;
 }
 button,
@@ -138,7 +127,7 @@ textarea {
 }
 button {
   border: none;
-  background: #076d72;
+  background: #bd4906;
   color: white;
   cursor: pointer;
   font-weight: 600;
@@ -151,14 +140,14 @@ button:disabled {
 }
 .secondary,
 aside button {
-  background: #e8f4f4;
-  color: #075e61;
+  background: #ffeddf;
+  color: #953906;
 }
 nav button {
   text-align: left;
 }
 nav button.active {
-  background: #076d72;
+  background: #bd4906;
   color: white;
 }
 .danger,
@@ -190,7 +179,7 @@ input[type='radio'],
 input[type='checkbox'] {
   width: 18px;
   height: 18px;
-  accent-color: #076d72;
+  accent-color: #bd4906;
   margin: 0;
   flex-shrink: 0;
 }
@@ -200,8 +189,8 @@ input[type='checkbox'] {
   border-radius: 6px;
 }
 .choice:has(:checked) {
-  background: #effafa;
-  border-color: #087779;
+  background: #fff5eb;
+  border-color: #da5a09;
 }
 .option .choice {
   width: auto;
@@ -235,7 +224,7 @@ th {
   border-bottom: 1px solid #dee7ec;
 }
 th {
-  background: #f3f7fa;
+  background: #f8f7f5;
 }
 #error {
   position: fixed;
@@ -292,7 +281,7 @@ details {
 }
 summary {
   cursor: pointer;
-  color: #076d72;
+  color: #bd4906;
   font-weight: 600;
   margin-bottom: 6px;
 }
@@ -305,7 +294,7 @@ summary {
 }
 section a {
   display: block;
-  color: #076d72;
+  color: #bd4906;
   margin-bottom: 24px;
 }
 nav button {
@@ -378,8 +367,8 @@ nav button {
 .key {
   margin: 20px 0 12px;
   padding: 18px;
-  background: #edf7f6;
-  border-left: 4px solid #087779;
+  background: #fff4e8;
+  border-left: 4px solid #da5a09;
 }
 .key p {
   margin: 6px 0;
@@ -423,48 +412,29 @@ details .pair {
 .symptoms {
   margin: 18px 0 24px;
   padding: 17px 20px;
-  background: #eff8f7;
+  background: #fff6ed;
   border-radius: 8px;
-  color: #234758;
+  color: #49372c;
 }
 .symptoms h3 {
-  display: flex;
-  align-items: center;
-  gap: 9px;
-  color: #075e61;
+  color: #953906;
   font-size: 17px;
   margin: 0 0 12px;
-}
-.symptoms h3::before {
-  content: '';
-  width: 22px;
-  height: 22px;
-  background: center/contain no-repeat
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23077779' stroke-width='2' stroke-linejoin='round' stroke-linecap='round'%3E%3Cpath d='M2 12h5l3-9 4 18 3-9h5'/%3E%3C/svg%3E");
 }
 .symptoms ul {
   margin: 0;
   padding: 13px 0 0;
-  border-top: 1px solid #cfe6e4;
+  border-top: 1px solid #f3d9bf;
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 290px), 1fr));
   gap: 10px 24px;
-  list-style: none;
+  padding-left: 18px;
 }
 .symptoms li {
-  position: relative;
-  padding-left: 17px;
   overflow-wrap: anywhere;
 }
-.symptoms li:before {
-  content: '';
-  position: absolute;
-  left: 1px;
-  top: 0.58em;
-  width: 6px;
-  height: 6px;
-  background: #228783;
-  border-radius: 50%;
+.symptoms li::marker {
+  color: #da5a09;
 }
 .symptoms li:only-child {
   grid-column: 1/-1;
