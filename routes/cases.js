@@ -91,12 +91,10 @@ function save(req, res) {
     new Set(options.map((v) => v.trim().toLowerCase())).size !== 4 ||
     ![0, 1, 2, 3].includes(correct)
   )
-    return res
-      .status(400)
-      .json({
-        error:
-          'Проверьте поля и укажите четыре разных диагноза с одним верным ответом.',
-      })
+    return res.status(400).json({
+      error:
+        'Проверьте поля и укажите четыре разных диагноза с одним верным ответом.',
+    })
   data.is_published = Number(is_published)
   const values = fields.map((k) => data[k])
   const id = transaction(() => {

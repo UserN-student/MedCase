@@ -114,4 +114,3 @@ button($('nav'), historyTitle, async () => {
     )
   }
 })
-

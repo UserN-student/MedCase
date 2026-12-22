@@ -18,3 +18,10 @@ CREATE TABLE IF NOT EXISTS attempts(
  case_id INTEGER NOT NULL REFERENCES clinical_cases, selected_option_id INTEGER NOT NULL,
  is_correct INTEGER NOT NULL, created_at TEXT DEFAULT CURRENT_TIMESTAMP,
  FOREIGN KEY(case_id,selected_option_id) REFERENCES case_options(case_id,id));
+CREATE TABLE IF NOT EXISTS diseases(
+ id INTEGER PRIMARY KEY, name TEXT UNIQUE NOT NULL, category TEXT NOT NULL,
+ description TEXT NOT NULL, explanation TEXT NOT NULL, source TEXT NOT NULL);
+CREATE TABLE IF NOT EXISTS symptoms(id INTEGER PRIMARY KEY, name TEXT UNIQUE NOT NULL);
+CREATE TABLE IF NOT EXISTS disease_symptoms(
+ disease_id INTEGER REFERENCES diseases NOT NULL, symptom_id INTEGER REFERENCES symptoms NOT NULL,
+ PRIMARY KEY(disease_id,symptom_id));

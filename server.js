@@ -26,11 +26,9 @@ app.use('/api/attempts', require('./routes/attempts'))
 app.use(express.static(__dirname + '/public'))
 app.use((err, req, res, next) => {
   console.error(err.message)
-  res
-    .status(err.status || 500)
-    .json({
-      error: err.status ? 'Проверьте формат и размер данных' : 'Ошибка сервера',
-    })
+  res.status(err.status || 500).json({
+    error: err.status ? 'Проверьте формат и размер данных' : 'Ошибка сервера',
+  })
 })
 app.listen(process.env.PORT || 3000, 'localhost', () =>
   console.log('Сервер запущен'),

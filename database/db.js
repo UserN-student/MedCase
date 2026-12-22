@@ -20,3 +20,4 @@ function addOptions(id, options, correct) {
 }
 transaction(() => require('./seed')(db, addOptions))
 module.exports = { db, transaction, addOptions }
+transaction(() => require('./catalog').migrate(db))
