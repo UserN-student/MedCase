@@ -59,8 +59,7 @@ async function builder(selected, level = 'Лёгкий') {
           difficulty,
           previous: [],
         })
-        const first = task.symptoms.split('\n')[0]
-        task.title = 'Случай из практики · ' + first
+        task.title = ''
         review(task, id)
       } finally {
         next.disabled = false
@@ -82,7 +81,11 @@ function review(task, id) {
   element(panel, 'small', 'Шаг 2 из 2 · ' + task.difficulty + ' уровень')
   element(panel, 'h2', 'Что увидит студент')
   const title = element(element(panel, 'label', 'Название задачи'), 'input')
-  Object.assign(title, { value: task.title, required: true, maxLength: 200 })
+  Object.assign(title, {
+    value: task.title,
+    placeholder: 'Задание №… (номер при сохранении)',
+    maxLength: 200,
+  })
   title.oninput = () => (task.title = title.value)
   element(panel, 'h3', 'Симптомы')
   const list = element(panel, 'ul')

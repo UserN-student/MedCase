@@ -4,13 +4,7 @@ async function showList() {
   button(header, '+ Создать задачу', () => builder(), 'primary')
   if (!tasks.length) element(view, 'p', 'Создайте первую задачу.')
   for (const task of tasks) {
-    const box = card(task)
-    element(
-      box,
-      'p',
-      (task.is_published ? 'Опубликована' : 'Черновик') +
-        (task.locked ? ' · Есть попытки, содержание защищено' : ''),
-    )
+    const box = taskRow(task)
     const row = element(box, 'div', '', 'actions')
     button(row, task.locked ? 'Просмотр' : 'Изменить', async () =>
       edit(await api('cases/' + task.id)),
@@ -74,7 +68,9 @@ function edit(task = {}, back = showList) {
     input.disabled = !!task.locked
     return input
   }
-  field('title', 'Название задачи')
+  const title = field('title', 'Название (необязательно)')
+  title.required = false
+  title.placeholder = 'Задание №… (номер при сохранении)'
   field('category', 'Медицинская категория')
   const extra = element(form, 'details')
   element(extra, 'summary', 'Добавить сведения о пациенте (необязательно)')
@@ -132,7 +128,7 @@ function edit(task = {}, back = showList) {
     const task = read()
     const preview = element(view, 'section')
     form.parentNode.hidden = true
-    patient(preview, task)
+    patient(preview, { ...task, title: task.title.trim() || 'Задание №…' })
     task.options.forEach((v, i) => choice(preview, 'preview', i, v))
     button(preview, 'Вернуться к форме', () => {
       preview.remove()

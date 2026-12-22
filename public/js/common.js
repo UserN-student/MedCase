@@ -23,6 +23,32 @@ function page(title) {
   window.scrollTo(0, 0)
   return header
 }
+function publication(task) {
+  if (!task.published_at) return task.is_published === 0 ? 'Черновик' : ''
+  const date = new Date(
+    task.published_at.replace(' ', 'T') + 'Z',
+  ).toLocaleDateString('ru-RU')
+  return task.is_published === 0
+    ? 'Снято с публикации · ранее опубликовано ' + date
+    : 'Опубликовано ' + date
+}
+function taskRow(task) {
+  const row = element(view, 'section', '', 'taskRow')
+  const info = element(row, 'div')
+  element(info, 'h2', task.title)
+  element(
+    info,
+    'small',
+    [
+      task.difficulty + ' уровень',
+      publication(task),
+      task.locked ? 'Есть попытки' : '',
+    ]
+      .filter(Boolean)
+      .join(' · '),
+  )
+  return row
+}
 function card(task) {
   const box = element(view, 'section')
   element(box, 'small', task.category + ' · ' + task.difficulty)
@@ -32,6 +58,7 @@ function card(task) {
 function patient(parent, t) {
   element(parent, 'small', t.category + ' · ' + t.difficulty)
   element(parent, 'h2', t.title)
+  if (t.published_at) element(parent, 'p', publication(t))
   const details = []
   if (t.patient_gender) details.push('Пол · ' + t.patient_gender)
   if (t.patient_age >= 0) details.push('Возраст (лет) · ' + t.patient_age)

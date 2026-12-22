@@ -400,3 +400,23 @@ details .pair {
     padding: 10px;
   }
 }
+.taskRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  flex-wrap: wrap;
+  padding: 16px 22px;
+  margin-bottom: 8px;
+}
+.taskRow h2 {
+  margin: 0 0 3px;
+  font-size: 19px;
+}
+.taskRow .actions {
+  gap: 7px;
+}
+.taskRow button {
+  font-size: 14px;
+  padding: 9px 12px;
+}

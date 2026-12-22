@@ -3,7 +3,7 @@ async function showList() {
   page('Доступные задачи')
   if (!tasks.length) element(view, 'p', 'Пока нет опубликованных задач.')
   for (const task of tasks)
-    button(card(task), 'Решить задачу', () => solve(task.id), 'primary')
+    button(taskRow(task), 'Решить задачу', () => solve(task.id), 'primary')
 }
 async function solve(id) {
   const task = await api('cases/' + id)
