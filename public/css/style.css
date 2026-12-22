@@ -311,3 +311,92 @@ section a {
 nav button {
   overflow-wrap: anywhere;
 }
+.builder {
+  max-width: 860px;
+  padding: clamp(18px, 3vw, 36px);
+}
+.builder h2 {
+  margin: 6px 0 12px;
+  font-size: 24px;
+}
+.builder h3 {
+  margin: 24px 0 8px;
+  font-size: 18px;
+}
+.builder .hint {
+  font-size: 15px;
+  margin: 12px 0;
+  color: #466074;
+}
+.levels,
+.answers {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+.levels small,
+.builder > small {
+  display: block;
+  font-weight: 400;
+}
+.levels small {
+  margin-top: 5px;
+}
+.levels .choice {
+  align-items: flex-start;
+  padding: 16px;
+}
+.levels input {
+  margin-top: 3px;
+}
+.builder .actions {
+  margin: 24px 0 12px;
+  padding-top: 22px;
+  border-top: 1px solid #dce5eb;
+}
+.builder ul {
+  margin: 0;
+  padding-left: 22px;
+  columns: 2;
+}
+.builder li {
+  break-inside: avoid;
+}
+.answers {
+  grid-template-columns: 1fr 1fr;
+  padding: 0;
+  list-style: upper-alpha inside;
+}
+.answers li {
+  padding: 10px 14px;
+  border: 1px solid #dce5eb;
+  border-radius: 6px;
+}
+.answers li::marker {
+  color: #527182;
+}
+.key {
+  margin: 20px 0 12px;
+  padding: 18px;
+  background: #edf7f6;
+  border-left: 4px solid #087779;
+}
+.key p {
+  margin: 6px 0;
+}
+details .pair {
+  margin: 15px 0;
+}
+@media (max-width: 950px) {
+  .levels,
+  .answers {
+    grid-template-columns: 1fr;
+    gap: 4px;
+  }
+  .builder ul {
+    columns: 1;
+  }
+  .levels .choice {
+    padding: 10px;
+  }
+}
