@@ -1,0 +1,288 @@
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  color: #18324a;
+  background: #f3f7fa;
+  font:
+    16px/1.5 'Segoe UI',
+    sans-serif;
+}
+aside {
+  position: fixed;
+  inset: 0 auto 0 0;
+  width: 245px;
+  background: #fff;
+  border-right: 1px solid #dce5eb;
+  padding: 36px 22px;
+  display: flex;
+  flex-direction: column;
+}
+strong {
+  font-size: 24px;
+  color: #076d72;
+  display: block;
+  letter-spacing: -0.6px;
+}
+strong:before {
+  content: '+';
+  display: inline-grid;
+  place-items: center;
+  width: 34px;
+  line-height: 34px;
+  background: #087779;
+  color: white;
+  margin-right: 10px;
+  border-radius: 8px;
+}
+nav,
+footer,
+form {
+  display: grid;
+  gap: 14px;
+}
+nav {
+  margin-top: 42px;
+}
+footer {
+  margin-top: auto;
+}
+aside small {
+  margin: 8px 0;
+}
+main {
+  margin-left: 245px;
+  padding: 38px 6%;
+  max-width: 1280px;
+}
+.login {
+  margin: auto;
+  min-height: 100vh;
+  display: grid;
+  place-items: center;
+  padding: 18px;
+}
+.login section {
+  width: min(440px, 100%);
+  padding: 36px;
+}
+.login form {
+  margin: 24px 0;
+}
+small {
+  font-size: 14px;
+  color: #53697a;
+}
+section {
+  padding: 24px 28px;
+  border: 1px solid #dce5eb;
+  background: white;
+  border-radius: 10px;
+  margin-bottom: 16px;
+  overflow: auto;
+  overflow-wrap: anywhere;
+}
+header,
+.actions,
+.option,
+.choice {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+header,
+.actions {
+  flex-wrap: wrap;
+}
+header {
+  justify-content: space-between;
+  margin: 26px 0;
+}
+h1,
+h2,
+h3,
+p {
+  margin: 0 0 14px;
+}
+h1 {
+  font-size: 29px;
+  letter-spacing: -0.6px;
+}
+header h1 {
+  margin: 0;
+}
+.login h1 {
+  margin: 28px 0 0;
+}
+h2 {
+  font-size: 21px;
+  margin-top: 5px;
+}
+p {
+  white-space: pre-wrap;
+  color: #41596b;
+}
+section > small:first-child,
+.success {
+  color: #057269;
+  font-weight: 600;
+}
+button,
+input,
+select,
+textarea {
+  font: inherit;
+  border-radius: 6px;
+  padding: 10px 15px;
+}
+button {
+  border: none;
+  background: #076d72;
+  color: white;
+  cursor: pointer;
+  font-weight: 600;
+}
+button:hover {
+  filter: brightness(0.92);
+}
+button:disabled {
+  opacity: 0.6;
+}
+.secondary,
+aside button {
+  background: #e8f4f4;
+  color: #075e61;
+}
+nav button {
+  text-align: left;
+}
+nav button.active {
+  background: #076d72;
+  color: white;
+}
+.danger,
+.wrong {
+  color: #a73539;
+}
+.danger {
+  background: #fff0ee;
+}
+label {
+  font-weight: 500;
+  display: block;
+}
+input,
+textarea,
+select,
+.choice {
+  width: 100%;
+  margin-top: 5px;
+  border: 1px solid #becdd6;
+  color: inherit;
+  background: white;
+}
+textarea {
+  min-height: 90px;
+  resize: vertical;
+}
+input[type='radio'],
+input[type='checkbox'] {
+  width: 18px;
+  height: 18px;
+  accent-color: #076d72;
+  margin: 0;
+  flex-shrink: 0;
+}
+.choice {
+  padding: 12px;
+  cursor: pointer;
+  border-radius: 6px;
+}
+.choice:has(:checked) {
+  background: #effafa;
+  border-color: #087779;
+}
+.option .choice {
+  width: auto;
+  margin-top: 28px;
+}
+.option label:last-child {
+  flex: 1;
+}
+.pair,
+.stats {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 14px;
+}
+.stats {
+  grid-template-columns: repeat(3, 1fr);
+}
+.stats h2 {
+  font-size: 32px;
+  margin-bottom: 0;
+}
+table {
+  width: 100%;
+  border-collapse: collapse;
+  min-width: 620px;
+}
+td,
+th {
+  text-align: left;
+  padding: 14px;
+  border-bottom: 1px solid #dee7ec;
+}
+th {
+  background: #f3f7fa;
+}
+#error {
+  position: fixed;
+  bottom: 12px;
+  left: 5%;
+  right: 5%;
+  margin: auto;
+  max-width: 600px;
+  background: #902e37;
+  color: white;
+  padding: 16px;
+  border-radius: 8px;
+  cursor: pointer;
+}
+@media (max-width: 800px) {
+  aside {
+    position: static;
+    width: auto;
+    padding: 16px;
+  }
+  nav,
+  footer {
+    display: flex;
+    align-items: center;
+    margin-top: 10px;
+    flex-wrap: wrap;
+  }
+  footer {
+    justify-content: space-between;
+  }
+  main {
+    margin: 0;
+    padding: 16px;
+  }
+  section,
+  .login section {
+    padding: 18px;
+  }
+  .stats,
+  .pair {
+    grid-template-columns: 1fr;
+    gap: 0;
+  }
+  h1 {
+    font-size: 24px;
+  }
+  button {
+    font-size: 14px;
+  }
+}
