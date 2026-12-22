@@ -42,7 +42,7 @@ function generate(target, all, level, previous = []) {
   const fallback = suitable.length < 3
   const pool = fallback
     ? candidates.sort((a, b) => distance(a) - distance(b)).slice(0, 5)
-    : suitable
+    : suitable.slice()
   if (pool.length < 3) return null
   const chosen = []
   while (chosen.length < 3) {

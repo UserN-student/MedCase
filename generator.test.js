@@ -13,6 +13,29 @@ assert.equal(
   compare({ symptoms: [1, 2, 3, 4, 5] }, { symptoms: [1, 2, 3, 6, 7] }).score,
   3 / 7,
 )
+// Для цели [1,2,3] первые три альтернативы имеют сходство 0, четвёртая — 1/2.
+const fixtures = [[1, 2, 3], [4], [5], [6], [1, 2, 7]].map((symptoms, id) => ({
+  symptoms,
+  id,
+  name: String(id),
+}))
+const easy = (count, previous = []) =>
+  generate(fixtures[0], fixtures.slice(0, count), levels[0], previous)
+assert.equal(easy(3), null)
+assert.equal(easy(4).fallback, false)
+assert.equal(easy(4, [1, 2, 3]).fallback, false)
+const swapped = easy(5, [1, 2, 3])
+assert(swapped.previous.includes(4))
+assert.equal(swapped.fallback, true)
+assert.equal(generate(fixtures[0], fixtures, levels[2]).fallback, true)
+for (const level of levels) {
+  const counts = [0, 0]
+  for (const d of all) {
+    const first = generate(d, all, level)
+    counts[Number(first.fallback)]++
+  }
+  console.log(level, { regular: counts[0], fallback: counts[1] })
+}
 const averages = levels.map((level) => {
   let sum = 0
   for (const d of all) {
