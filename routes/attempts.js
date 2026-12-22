@@ -11,4 +11,16 @@ router.post('/',auth('student'),(req,res)=>{
  db.prepare('INSERT INTO attempts(student_id,case_id,selected_option_id,is_correct) VALUES(?,?,?,?)').run(req.user.id,case_id,selected.id,selected.is_correct)
  res.json({correct:!!selected.is_correct,selected:selected.option_text,diagnosis:options.find(o=>o.is_correct).option_text,explanation:task.explanation})
 })
+router.get('/',auth(),(req,res)=>{
+ const {role,id}=req.user
+ const teacher=role==='teacher'
+ const rows=db.prepare(`SELECT c.title,u.full_name,a.is_correct,a.created_at,o.option_text
+ FROM attempts a JOIN clinical_cases c ON c.id=a.case_id
+ JOIN users u ON u.id=a.student_id JOIN case_options o ON o.id=a.selected_option_id
+ WHERE ${teacher?'c.teacher_id':'a.student_id'}=? ORDER BY a.id DESC`).all(id)
+ const published=teacher?db.prepare('SELECT count(*) AS total FROM clinical_cases WHERE teacher_id=? AND is_published=1').get(id).total:undefined
+ res.json({rows,published})
+})
 module.exports=router
+
+

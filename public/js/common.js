@@ -46,3 +46,30 @@ function choice(parent,group,value,text,checked=false){
  return input
 }
 $('#list').onclick=showList
+const isTeacher=location.pathname==='/teacher.html'
+const historyTitle=isTeacher?'Результаты':'Мои попытки'
+button($('nav'),historyTitle,async()=>{
+ const {rows,published}=await api('attempts')
+ page(historyTitle)
+ if(isTeacher){
+ const stats=element(view,'div','','stats')
+ const percent=rows.length?Math.round(rows.filter(r=>r.is_correct).length*100/rows.length)+'%':'—'
+ for(const [label,value] of [['Опубликовано задач',published],['Всего попыток',rows.length],['Верных ответов',percent]]){
+ const item=element(stats,'section')
+ element(item,'small',label)
+ element(item,'h2',value)
+ }
+ }
+ const panel=element(view,'section')
+ if(!rows.length)return element(panel,'p','Попыток пока нет.')
+ const table=element(panel,'table')
+ const header=element(table,'tr')
+ for(const label of ['Задача',isTeacher?'Студент':'Ваш ответ','Результат','Дата и время'])element(header,'th',label)
+ for(const row of rows){
+ const tr=element(table,'tr')
+ element(tr,'td',row.title)
+ element(tr,'td',isTeacher?row.full_name:row.option_text)
+ element(tr,'td',row.is_correct?'Верно':'Неверно',row.is_correct?'success':'wrong')
+ element(tr,'td',new Date(row.created_at.replace(' ','T')+'Z').toLocaleString('ru-RU'))
+ }
+})
