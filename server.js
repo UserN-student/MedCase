@@ -13,10 +13,12 @@ app.use('/api',(req,res,next)=>{
 })
 app.use('/api',require('./routes/auth'))
 app.use('/api/cases',require('./routes/cases'))
+app.use('/api/attempts',require('./routes/attempts'))
 app.use(express.static(__dirname+'/public'))
 app.use((err,req,res,next)=>{
  console.error(err.message)
  res.status(err.status || 500).json({error:err.status?'Проверьте формат и размер данных':'Ошибка сервера'})
 })
 app.listen(process.env.PORT || 3000,'localhost',()=>console.log('Сервер запущен'))
+
 
