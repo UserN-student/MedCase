@@ -23,6 +23,7 @@ app.use('/api', (req, res, next) => {
 app.use('/api', require('./routes/auth'))
 app.use('/api/cases', require('./routes/cases'))
 app.use('/api/attempts', require('./routes/attempts'))
+app.use('/api/catalog', require('./routes/catalog'))
 app.use(express.static(__dirname + '/public'))
 app.use((err, req, res, next) => {
   console.error(err.message)
