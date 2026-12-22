@@ -1,0 +1,10 @@
+node_modules/
+*.sqlite*
+*.db*
+.env*
+*.tmp
+*.log
+*.swp
+~*
+tmp/
+work/
